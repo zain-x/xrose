@@ -455,6 +455,13 @@ export function setupZombies(Z) {
       zb.aware = false;
       return;
     }
+    // 🧟 the hunt's ten always know where she is: they follow her everywhere
+    if (zb.hunt) {
+      if (!zb.aware) alert(zb, false);
+      zb.lastSeen = Z.t;
+      catchUp(zb, d);
+      return;
+    }
     if (!zb.aware) {
       let sees = false;
       if (d < 5.5 && Math.abs(p.y - zb.pos.y) < 4) sees = true;
@@ -471,6 +478,39 @@ export function setupZombies(Z) {
         zb.state = "wander";
       }
     }
+  }
+
+  // 🧟 one of the ten left behind - far away (she ran, she drove off) or stuck
+  // on a wall: it turns up again on a street behind her, out of sight, and
+  // keeps coming
+  function catchUp(zb, d) {
+    if (zb.state !== "chase") return;
+    let lost = d > (zb.def.giant ? 110 : 70);
+    if (Z.t - (zb.chkT ?? -1e9) > 4) {
+      if (zb.chkT !== undefined && d > 20 && Math.hypot(zb.pos.x - zb.chkX, zb.pos.z - zb.chkZ) < 1.5) lost = true;
+      zb.chkT = Z.t;
+      zb.chkX = zb.pos.x;
+      zb.chkZ = zb.pos.z;
+    }
+    if (!lost || inView(zb.pos.x, zb.pos.z)) return;
+    for (let k = 0; k < 4; k++) {
+      const s = zb.def.giant ? spawnSpot(55, 75, true, 2.6) : spawnSpot(24, 40, true);
+      if (!s || inView(s[0], s[1])) continue;
+      zb.pos.set(s[0], 0, s[1]);
+      zb.vel.set(0, 0, 0);
+      zb.chkT = Z.t;
+      zb.chkX = s[0];
+      zb.chkZ = s[1];
+      return;
+    }
+  }
+  // is that spot in front of her camera (where she'd see it pop)?
+  function inView(x, z) {
+    const cam = Z.camera;
+    const dx = x - cam.position.x,
+      dz = z - cam.position.z,
+      dd = Math.hypot(dx, dz) || 1;
+    return (dx * -Math.sin(api.yaw) + dz * -Math.cos(api.yaw)) / dd > 0.2;
   }
 
   // ---- hurting them -------------------------------------------------------------------------

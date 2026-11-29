@@ -317,7 +317,8 @@ export function setupWeapons(Z) {
   W.give("katana");
   W.give("shotgun");
   W.give("pistol");
-  // 🔫 Rombie World: she starts with the machine gun in her hands, belt full
+  // 🔫 Rombie World: she starts with the machine gun in her hands, belt full -
+  // and it stays full: it never runs out
   W.give("minigun");
   byId.minigun.mag = byId.minigun.res = byId.minigun.max;
 
@@ -666,11 +667,7 @@ export function setupWeapons(Z) {
     api.yaw += k * R(-0.35, 0.35);
     Z.fx.shake(Math.min(0.3, k * 2.2));
     heat = Math.min(1, heat + (w.auto ? 0.07 : 0.25));
-    if (!w.belt) w.mag--;
-    else {
-      w.mag--;
-      w.res = w.mag;
-    }
+    if (!w.belt) w.mag--; // 🔫 (the machine gun's belt never runs out)
     lastShot = Z.rt;
   }
 

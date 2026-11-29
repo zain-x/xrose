@@ -574,7 +574,7 @@ export function setupHud(Z) {
       } else {
         const mag = W.magOf(w),
           res = W.reserveOf(w);
-        el.am.innerHTML = w.belt ? `${mag}<small> belt</small>` : `${mag}<small> / ${res === Infinity ? "∞" : res}</small>`;
+        el.am.innerHTML = w.belt ? `∞<small> belt</small>` : `${mag}<small> / ${res === Infinity ? "∞" : res}</small>`;
         el.am.classList.toggle("out", mag === 0);
       }
       el.ex.textContent = `💣 ${W.grenades}   ✈️ ${W.strikes}`;

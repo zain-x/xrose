@@ -6,15 +6,15 @@
 //   zombies · weapons · pickups · aircraft · the hunt (below): ten of them,
 //   and when the last one falls she goes back to Rose World
 import * as THREE from "three";
-import { setupFx } from "./fx.js?v=hunt-1";
-import { setupAudio } from "./audio.js?v=hunt-1";
-import { setupHud } from "./hud.js?v=hunt-1";
-import { setupWorld } from "./world.js?v=hunt-1";
-import { setupZombies } from "./zombies.js?v=hunt-1";
-import { setupWeapons } from "./weapons.js?v=hunt-1";
-import { setupPickups } from "./pickups.js?v=hunt-1";
-import { setupAircraft } from "./aircraft.js?v=hunt-1";
-import { setupRace } from "./race.js?v=hunt-1";
+import { setupFx } from "./fx.js?v=hunt-2";
+import { setupAudio } from "./audio.js?v=hunt-2";
+import { setupHud } from "./hud.js?v=hunt-2";
+import { setupWorld } from "./world.js?v=hunt-2";
+import { setupZombies } from "./zombies.js?v=hunt-2";
+import { setupWeapons } from "./weapons.js?v=hunt-2";
+import { setupPickups } from "./pickups.js?v=hunt-2";
+import { setupAircraft } from "./aircraft.js?v=hunt-2";
+import { setupRace } from "./race.js?v=hunt-2";
 
 export function initZombieWorld(api) {
   const Z = {
@@ -293,7 +293,7 @@ export function initZombieWorld(api) {
   // World is hers again ----------------------------------------------------------------------
   const HUNT_TYPES = ["walker", "walker", "walker", "runner", "walker", "crawler", "walker", "runner", "walker", "giant"];
   const HOME = "/"; // where she goes when the last one falls: Rose World
-  const Hn = (Z.hunt = { total: HUNT_TYPES.length, killed: 0, done: false, wakeT: 25 });
+  const Hn = (Z.hunt = { total: HUNT_TYPES.length, killed: 0, done: false });
   Hn.start = () => {
     let n = 0;
     for (const type of HUNT_TYPES) if (Z.zombies.spawnHunt(type)) n++;
@@ -307,8 +307,6 @@ export function initZombieWorld(api) {
     Hn.killed++;
     if (Hn.killed >= Hn.total) return win();
     Z.hud.toast(Hn.left() === 1 ? "🧟 1 zombie left!" : `🧟 ${Hn.left()} zombies left`, "#ff9ec2");
-    // the last few come for her (so she never has to search the whole island)
-    if (Hn.left() <= 3) for (const o of Z.zombies.list) if (o.hunt && o.alive) Z.zombies.wake(o);
   };
   function win() {
     Hn.done = true;
@@ -322,16 +320,6 @@ export function initZombieWorld(api) {
     } catch (e) {}
     setTimeout(() => location.assign(HOME), 5000);
   }
-  // now and then one of the rest picks up her trail (so the hunt never stalls)
-  Hn.update = (dt) => {
-    if (Hn.done || P.dead) return;
-    Hn.wakeT -= dt;
-    if (Hn.wakeT <= 0) {
-      Hn.wakeT = Z.rnd(18, 28);
-      const rest = Z.zombies.list.filter((o) => o.hunt && o.alive && !o.aware);
-      if (rest.length) Z.zombies.wake(Z.pick(rest));
-    }
-  };
 
   // ---- the modules -------------------------------------------------------------
   setupFx(Z);
@@ -378,7 +366,6 @@ export function initZombieWorld(api) {
     Z.aircraft.update(sdt);
     Z.pickups.update(dt);
     if (!P.dead) director(dt);
-    Hn.update(dt);
     Z.fx.update(sdt, dt);
     Z.audio.update(dt);
     Z.hud.update(dt);
