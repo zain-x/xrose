@@ -5539,6 +5539,17 @@
         }
       }
       function openEnvelope(keep) {
+        // the cheesecake invitation has expired: the envelope just says so
+        // (the invitation below stays - set DATE_EXPIRED to false to bring it back)
+        const DATE_EXPIRED = true;
+        if (DATE_EXPIRED) {
+          openPanel(`<span class="emoji-head">💌</span>
+    <p class="big-msg" dir="ltr">Invitation expired ⌛</p>
+    <div class="panel-btn" id="dateDone">👍</div>`);
+          document.getElementById("dateDone").addEventListener("click", closePanel);
+          track("💌 Opened the café envelope (« invitation expired »)");
+          return;
+        }
         const min = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
         // she picks ANY hour she likes - the native 12h picker shows AM/PM
         // (stored 24h "19:00", always SHOWN 12h "7:00 مساءً")
